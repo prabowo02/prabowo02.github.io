@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8" />
+  <title>Project Euler #415 | Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="description" content="This is the solution explanation for [Project Euler" />
+  <meta name="author" content="" />
+  <meta name="generator" content="Hugo 0.112.5">
+  <link href="/index.xml" rel="alternate" type="application/rss+xml" title="Notes Feed" />
+  <link rel="stylesheet" href="/style.17e3e921c16f28f3ec9acc3e09be85d93dc9c80dc55e3838aad1020d1577bba0.css" />
+  <script defer src="/script.5239f359e84e29304331105377f7c48412ff823b1f4aafe4a0291e3da5ed633b.js" integrity="sha256-UjnzWehOKTBDMRBTd/fEhBL/gjsfSq/koCkePaXtYzs="></script>
+</head>
+<body>
+<div class="pure-g">
+  <div class="pure-u-1-24 pure-u-md-5-24"></div>
+  <div class="pure-u-22-24 pure-u-md-14-24">
+  
+<div class="navigation">
+  <div class="navigation-header clearfix">
+    <div class="pure-menu pure-menu-horizontal">
+      <a class="pure-menu-heading pure-menu-link" href="/">
+        Notes
+      </a>
+    </div>
+  </div>
+  <div class="navigation-content">
+    <div class="pure-menu pure-menu-horizontal">
+      <ul class="pure-menu-list">
+        <li class="pure-menu-item" title="All posts">
+          <a  class="pure-menu-link" href="/posts/">Posts</a>
+        </li>
+        <li class="pure-menu-item" title="About">
+          <a  class="pure-menu-link" href="/about/">About</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+  
+<div>
+  <div>
+    <h2 class="post-title">
+      
+      Project Euler #415
+    </h2>
+    
+<div class="post-meta">
+  <span>Date</span> &#x5b;
+    <time datetime="2026-12-26T00:44:40&#43;08:00">
+      Sat, 26 Dec 2026
+    </time>
+  &#x5d;
+</div>
+
+  </div>
+  <div>
+    <p>This is the solution explanation for <a href="https://projecteuler.net/problem=415">Project Euler #415</a>.</p>
+<h2 id="problem">Problem</h2>
+<p>A set of lattice points $S$ is <em>titanic</em> if some line passes through exactly two points of $S$. Let $T(N)$ be the number of titanic sets whose points all lie in the grid $0 \le x, y \le N$. The task is to find $T(10^{11}) \bmod 10^8$.</p>
+<h2 id="solution">Solution</h2>
+<p>The <a href="https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem">Sylvester–Gallai theorem</a> says: if a finite set of points is not all on one line, then some line passes through exactly two of them. So every non-collinear set is titanic, and the non-titanic are:</p>
+<ul>
+<li>the empty set ($1$ such set);</li>
+<li>single points, ($n^2$ such sets);</li>
+<li>sets of three or more points that all lie on one line.</li>
+</ul>
+<p>Let $C$ be the number of collinear sets with at least three points, then:</p>
+<p>$$T(N) = 2^{n^2} - 1 - n^2 - C$$</p>
+<h3 id="collinear-count">Collinear count</h3>
+<p>Let&rsquo;s fix two end points such that their difference is $(dx, dy)$. If $g = \gcd(dx, dy)$, then the segment has exactly $g - 1$ lattice points between them, and so it contributes $2^{g-1} - 1$ to the final count. Since such a line segment, can be placed in $(n - dx)(n - dy)$ positions, and their 90 degree rotation also contributes, then:</p>
+<p>$$C = 2\sum_{dx=0}^{N}\sum_{dy=1}^{N} (n-dx)(n-dy)(2^{\gcd(dx,dy) - 1} - 1)$$</p>
+<p>Write $dx = ga$ and $dy = gb$ with $\gcd(a, b) = 1$, then we can expand the product:</p>
+<p>$$\sum_{(a,b)} (n - ga)(n - gb) = n^2 \sum 1 - ng \sum (a+b) + g^2 \sum ab$$</p>
+<p>If we define the totient summatory functions as follows:</p>
+<p>$$\Phi_k(M) = \sum_{m=1}^{M} m^k\varphi(m)$$</p>
+<p>you can obtain the following formulas:</p>
+<ul>
+<li>$\sum 1 = 2\Phi_0(M)$</li>
+<li>$\sum (a+b) = 3\Phi_1(M)$</li>
+<li>$\sum ab = \Phi_2(M)$</li>
+</ul>
+<p>And so we can obtain:</p>
+<p>$$C = 2\sum_{g=1}^{N} (2^{g-1} - 1)\Big[2n^2\Phi_0(M) - 3ng\Phi_1(M) + g^2\Phi_2(M)\Big], \qquad M = \lfloor N/g \rfloor$$</p>
+<p>Assumes we already have those totient summatory function values, we can compute $C$ using $O(\sqrt N)$ steps, because $\lfloor N/g \rfloor$ has about $2\sqrt{N}$ distinct values, and by also taking into account the following summations over $g^k (2^{g-1} - 1)$:</p>
+<p>$$\sum_{g=1}^{x} 2^{g-1} = 2^x - 1 \qquad \sum_{g=1}^{x} g \cdot 2^{g-1} = (x-1)2^x + 1 \qquad \sum_{g=1}^{x} g^2 \cdot 2^{g-1} = (x^2 - 2x + 3)2^x - 3$$</p>
+<h3 id="totient-summatory-functions">Totient Summatory Functions</h3>
+<p>Observe that:
+$$\sum_{d|M}d^k (M/d)^k \varphi(M/d) = M^k \sum_{d|M} \varphi(M/d) = M^{k+1}$$
+We can make use of the <a href="https://blog.prabowodjonatan.id/posts/hyperbola/">Dirichlet hyperbola method</a>. Let $S_k(M) = 1^k + \ldots + M^k$, so we can obtain:</p>
+<p>$$\Phi_k(M) = S_{k+1}(M) + \Phi_k(\lfloor\sqrt{N}\rfloor)S_k(\lfloor\sqrt{M}\rfloor) - \sum_{i=1}^{\lfloor\sqrt{N}\rfloor} \varphi(i) S_k\left(\left\lfloor\frac{M}{i}\right\rfloor\right) - \sum_{j=2}^{\lfloor\sqrt{N}\rfloor} \left\lfloor\frac{M}{j}\right\rfloor^k\Phi_k\left(\left\lfloor\frac{M}{j}\right\rfloor\right)$$</p>
+<p>Hence we can compute all the required totient summatory function in $N^{2/3}$.</p>
+
+  </div>
+  
+    <div id="disqus_thread"></div>
+<script type="application/javascript">
+    window.disqus_config = function () {
+    
+    
+    
+    };
+    (function() {
+        if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+            document.getElementById('disqus_thread').innerHTML = 'Disqus comments not available by default when the website is previewed locally.';
+            return;
+        }
+        var d = document, s = d.createElement('script'); s.async = true;
+        s.src = '//' + "prabowo-djonatan" + '.disqus.com/embed.js';
+        s.setAttribute('data-timestamp', +new Date());
+        (d.head || d.body).appendChild(s);
+    })();
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>
+
+  
+</div>
+  <div class="footer">
+  <div class="pure-menu pure-menu-horizontal">
+    <ul class="pure-menu-list">
+      <li class="pure-menu-item" title="RSS Feed">
+        <a href="/index.xml" class="pure-menu-link">RSS</a>
+      </li>
+      <li class="pure-menu-item fix-cursor-pointer" title="Go to top">
+        <a class="pure-menu-link" id="btn-gototop">
+          <span class="fix-placement-up">&#x21e7;&#xfe0e;</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" integrity="sha384-GvrOXuhMATgEsSwCs4smul74iXGOixntILdUW9XmUC6+HX0sLNAK3q71HotJqlAn" crossorigin="anonymous">
+
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js" integrity="sha384-cpW21h6RZv/phavutF+AuVYrr+dA8xD9zs6FwLpaCct6O9ctzYFfFr4dgmgccOTx" crossorigin="anonymous"></script>
+
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+    onload="renderMathInElement(document.body);"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false},
+      ]
+    });
+  });
+</script>
+
+
+
+  </div>
+  <div class="pure-u-1-24 pure-u-md-5-24"></div>
+</div>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QLDJM2BXDY"></script>
+<script>
+var doNotTrack = false;
+if (!doNotTrack) {
+	window.dataLayer = window.dataLayer || [];
+	function gtag(){dataLayer.push(arguments);}
+	gtag('js', new Date());
+	gtag('config', 'G-QLDJM2BXDY', { 'anonymize_ip': false });
+}
+</script>
+
+</body>
+</html>

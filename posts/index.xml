@@ -5,8 +5,50 @@
 		<description>Recent content in Posts on Notes</description>
 		<generator>Hugo 0.112.5 -- gohugo.io</generator>
 		<language>en-us</language>
-		<lastBuildDate>Sun, 18 Oct 2026 20:59:08 +0800</lastBuildDate>
+		<lastBuildDate>Sat, 26 Dec 2026 00:44:40 +0800</lastBuildDate>
 		<atom:link href="https://prabowo02.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+		<item>
+			<title>Project Euler #415</title>
+			<link>https://prabowo02.github.io/posts/pe415/</link>
+			<pubDate>Sat, 26 Dec 2026 00:44:40 +0800</pubDate>
+			<guid isPermaLink="true">https://prabowo02.github.io/posts/pe415/</guid>
+			<description>&lt;p&gt;This is the solution explanation for &lt;a href=&#34;https://projecteuler.net/problem=415&#34;&gt;Project Euler #415&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&#34;problem&#34;&gt;Problem&lt;/h2&gt;
+&lt;p&gt;A set of lattice points $S$ is &lt;em&gt;titanic&lt;/em&gt; if some line passes through exactly two points of $S$. Let $T(N)$ be the number of titanic sets whose points all lie in the grid $0 \le x, y \le N$. The task is to find $T(10^{11}) \bmod 10^8$.&lt;/p&gt;
+&lt;h2 id=&#34;solution&#34;&gt;Solution&lt;/h2&gt;
+&lt;p&gt;The &lt;a href=&#34;https://en.wikipedia.org/wiki/Sylvester%E2%80%93Gallai_theorem&#34;&gt;Sylvester–Gallai theorem&lt;/a&gt; says: if a finite set of points is not all on one line, then some line passes through exactly two of them. So every non-collinear set is titanic, and the non-titanic are:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;the empty set ($1$ such set);&lt;/li&gt;
+&lt;li&gt;single points, ($n^2$ such sets);&lt;/li&gt;
+&lt;li&gt;sets of three or more points that all lie on one line.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Let $C$ be the number of collinear sets with at least three points, then:&lt;/p&gt;
+&lt;p&gt;$$T(N) = 2^{n^2} - 1 - n^2 - C$$&lt;/p&gt;
+&lt;h3 id=&#34;collinear-count&#34;&gt;Collinear count&lt;/h3&gt;
+&lt;p&gt;Let&amp;rsquo;s fix two end points such that their difference is $(dx, dy)$. If $g = \gcd(dx, dy)$, then the segment has exactly $g - 1$ lattice points between them, and so it contributes $2^{g-1} - 1$ to the final count. Since such a line segment, can be placed in $(n - dx)(n - dy)$ positions, and their 90 degree rotation also contributes, then:&lt;/p&gt;
+&lt;p&gt;$$C = 2\sum_{dx=0}^{N}\sum_{dy=1}^{N} (n-dx)(n-dy)(2^{\gcd(dx,dy) - 1} - 1)$$&lt;/p&gt;
+&lt;p&gt;Write $dx = ga$ and $dy = gb$ with $\gcd(a, b) = 1$, then we can expand the product:&lt;/p&gt;
+&lt;p&gt;$$\sum_{(a,b)} (n - ga)(n - gb) = n^2 \sum 1 - ng \sum (a+b) + g^2 \sum ab$$&lt;/p&gt;
+&lt;p&gt;If we define the totient summatory functions as follows:&lt;/p&gt;
+&lt;p&gt;$$\Phi_k(M) = \sum_{m=1}^{M} m^k\varphi(m)$$&lt;/p&gt;
+&lt;p&gt;you can obtain the following formulas:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;$\sum 1 = 2\Phi_0(M)$&lt;/li&gt;
+&lt;li&gt;$\sum (a+b) = 3\Phi_1(M)$&lt;/li&gt;
+&lt;li&gt;$\sum ab = \Phi_2(M)$&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;And so we can obtain:&lt;/p&gt;
+&lt;p&gt;$$C = 2\sum_{g=1}^{N} (2^{g-1} - 1)\Big[2n^2\Phi_0(M) - 3ng\Phi_1(M) + g^2\Phi_2(M)\Big], \qquad M = \lfloor N/g \rfloor$$&lt;/p&gt;
+&lt;p&gt;Assumes we already have those totient summatory function values, we can compute $C$ using $O(\sqrt N)$ steps, because $\lfloor N/g \rfloor$ has about $2\sqrt{N}$ distinct values, and by also taking into account the following summations over $g^k (2^{g-1} - 1)$:&lt;/p&gt;
+&lt;p&gt;$$\sum_{g=1}^{x} 2^{g-1} = 2^x - 1 \qquad \sum_{g=1}^{x} g \cdot 2^{g-1} = (x-1)2^x + 1 \qquad \sum_{g=1}^{x} g^2 \cdot 2^{g-1} = (x^2 - 2x + 3)2^x - 3$$&lt;/p&gt;
+&lt;h3 id=&#34;totient-summatory-functions&#34;&gt;Totient Summatory Functions&lt;/h3&gt;
+&lt;p&gt;Observe that:
+$$\sum_{d|M}d^k (M/d)^k \varphi(M/d) = M^k \sum_{d|M} \varphi(M/d) = M^{k+1}$$
+We can make use of the &lt;a href=&#34;https://blog.prabowodjonatan.id/posts/hyperbola/&#34;&gt;Dirichlet hyperbola method&lt;/a&gt;. Let $S_k(M) = 1^k + \ldots + M^k$, so we can obtain:&lt;/p&gt;
+&lt;p&gt;$$\Phi_k(M) = S_{k+1}(M) + \Phi_k(\lfloor\sqrt{N}\rfloor)S_k(\lfloor\sqrt{M}\rfloor) - \sum_{i=1}^{\lfloor\sqrt{N}\rfloor} \varphi(i) S_k\left(\left\lfloor\frac{M}{i}\right\rfloor\right) - \sum_{j=2}^{\lfloor\sqrt{N}\rfloor} \left\lfloor\frac{M}{j}\right\rfloor^k\Phi_k\left(\left\lfloor\frac{M}{j}\right\rfloor\right)$$&lt;/p&gt;
+&lt;p&gt;Hence we can compute all the required totient summatory function in $N^{2/3}$.&lt;/p&gt;
+</description>
+		</item>
 		<item>
 			<title>Counting Lattice Points at a Distance $r$</title>
 			<link>https://prabowo02.github.io/posts/lattice-integer-distance/</link>
